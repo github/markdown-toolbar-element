@@ -1,6 +1,6 @@
 {
   "name": "@github/markdown-toolbar-element",
-  "version": "2.1.0",
+  "version": "2.2.3",
   "description": "Markdown formatting buttons for text inputs.",
   "repository": "github/markdown-toolbar-element",
   "type": "module",
@@ -15,7 +15,9 @@
     "pretest": "npm run build",
     "test": "karma start test/karma.config.cjs",
     "prepublishOnly": "npm run build",
-    "postpublish": "npm publish --ignore-scripts --@github:registry='https://npm.pkg.github.com'"
+    "postpublish": "npm publish --ignore-scripts --@github:registry='https://npm.pkg.github.com'",
+    "changeset": "changeset",
+    "version-packages": "changeset version && npm install --package-lock-only --ignore-scripts"
   },
   "keywords": [
     "custom-element",
@@ -27,6 +29,7 @@
     "dist"
   ],
   "devDependencies": {
+    "@changesets/cli": "^2.30.0",
     "@github/prettier-config": "0.0.4",
     "chai": "^4.3.4",
     "eslint": "^8.6.0",
