@@ -872,6 +872,22 @@ describe('markdown-toolbar-element', function () {
         clickToolbar('md-link')
         assert.equal("GitHub's [homepage](|url|)", visualValue())
       })
+
+      it('selected url with surrounding whitespace or angle brackets is still the link target', function () {
+        setVisualValue('|https://github.com/ |')
+        clickToolbar('md-link')
+        assert.equal('[|](https://github.com/ )', visualValue())
+
+        setVisualValue('|<https://github.com/>|')
+        clickToolbar('md-link')
+        assert.equal('[|](<https://github.com/>)', visualValue())
+      })
+
+      it('selected text that only contains a url is still treated as link text', function () {
+        setVisualValue('|https://github.com/ is great|')
+        clickToolbar('md-link')
+        assert.equal('[https://github.com/ is great](|url|)', visualValue())
+      })
     })
 
     describe('images', function () {
@@ -897,6 +913,12 @@ describe('markdown-toolbar-element', function () {
         setVisualValue("GitHub's |logo|")
         clickToolbar('md-image')
         assert.equal("GitHub's ![logo](|url|)", visualValue())
+      })
+
+      it('selected text that only contains a url is still treated as image text', function () {
+        setVisualValue('|https://octodex.github.com/images/original.png is cute|')
+        clickToolbar('md-image')
+        assert.equal('![https://octodex.github.com/images/original.png is cute](|url|)', visualValue())
       })
     })
 
