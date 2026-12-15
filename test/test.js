@@ -809,6 +809,36 @@ describe('markdown-toolbar-element', function () {
         assert.equal('apple\n|pear|\nbanana\n', visualValue())
       })
 
+      it('keeps the caret in the same word when removing a multi-digit marker', function () {
+        setVisualValue('apple\n10. pe|ar\nbanana')
+        clickToolbar('md-ordered-list')
+        assert.equal('apple\npe|ar\nbanana', visualValue())
+      })
+
+      it('keeps the caret on the current line when removing a marker under it', function () {
+        setVisualValue('apple\n1|. pear\nbanana')
+        clickToolbar('md-ordered-list')
+        assert.equal('apple\n|pear\nbanana', visualValue())
+      })
+
+      it('keeps the caret in the same word when switching list types', function () {
+        setVisualValue('10. pe|ar')
+        clickToolbar('md-unordered-list')
+        assert.equal('- pe|ar', visualValue())
+      })
+
+      it('selects just the list text after removing markers of different lengths', function () {
+        setVisualValue('|9. One\n10. Two|\nNext')
+        clickToolbar('md-ordered-list')
+        assert.equal('|One\nTwo|\nNext', visualValue())
+      })
+
+      it('keeps the following newline outside the selection when switching list types', function () {
+        setVisualValue('|9. One\n10. Two|\nNext')
+        clickToolbar('md-unordered-list')
+        assert.equal('|- One\n- Two|\n\nNext', visualValue())
+      })
+
       it('creates ordered list with incrementing values by selecting multiple lines', function () {
         setVisualValue('|One\nTwo\nThree|\n')
         clickToolbar('md-ordered-list')
