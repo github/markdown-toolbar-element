@@ -728,76 +728,44 @@ function makePrefix(index: number, unorderedList: boolean): string {
   }
 }
 
-function clearExistingListStyle(style: StyleArgs, selectedText: string): [UndoResult, UndoResult, string] {
-  let undoResultOpositeList: UndoResult
-  let undoResult: UndoResult
-  let pristineText
-  if (style.orderedList) {
-    undoResult = undoOrderedListStyle(selectedText)
-    undoResultOpositeList = undoUnorderedListStyle(undoResult.text)
-    pristineText = undoResultOpositeList.text
-  } else {
-    undoResult = undoUnorderedListStyle(selectedText)
-    undoResultOpositeList = undoOrderedListStyle(undoResult.text)
-    pristineText = undoResultOpositeList.text
-  }
-  return [undoResult, undoResultOpositeList, pristineText]
+function clearExistingListStyle(style: StyleArgs, selectedText: string): UndoResult {
+  const current = style.orderedList ? undoOrderedListStyle(selectedText) : undoUnorderedListStyle(selectedText)
+  const opposite = style.orderedList ? undoUnorderedListStyle(current.text) : undoOrderedListStyle(current.text)
+  return {text: opposite.text, processed: current.processed}
 }
 
 function listStyle(textarea: HTMLTextAreaElement, style: StyleArgs): SelectionRange {
-  const noInitialSelection = textarea.selectionStart === textarea.selectionEnd
-  let selectionStart = textarea.selectionStart
-  let selectionEnd = textarea.selectionEnd
+  const originalStart = textarea.selectionStart
+  const noInitialSelection = originalStart === textarea.selectionEnd
 
-  // Select whole line
   expandSelectionToLine(textarea)
-
   const selectedText = textarea.value.slice(textarea.selectionStart, textarea.selectionEnd)
+  const {text: pristineText, processed: undo} = clearExistingListStyle(style, selectedText)
 
-  // If the user intent was to do an undo, we will stop after this.
-  // Otherwise, we will still undo to other list type to prevent list stacking
-  const [undoResult, undoResultOpositeList, pristineText] = clearExistingListStyle(style, selectedText)
+  // Existing markers can start at any number and contain extra whitespace.
+  const removedLength = selectedText.length - pristineText.length
+  const caretOffset = Math.max(originalStart - textarea.selectionStart - removedLength, 0)
 
-  const prefixedLines = pristineText.split('\n').map((value, index) => {
-    return `${makePrefix(index, style.unorderedList)}${value}`
-  })
-
-  const totalPrefixLength = prefixedLines.reduce((previousValue, _currentValue, currentIndex) => {
-    return previousValue + makePrefix(currentIndex, style.unorderedList).length
-  }, 0)
-
-  const totalPrefixLengthOpositeList = prefixedLines.reduce((previousValue, _currentValue, currentIndex) => {
-    return previousValue + makePrefix(currentIndex, !style.unorderedList).length
-  }, 0)
-
-  if (undoResult.processed) {
-    if (noInitialSelection) {
-      selectionStart = Math.max(selectionStart - makePrefix(0, style.unorderedList).length, 0)
-      selectionEnd = selectionStart
-    } else {
-      selectionStart = textarea.selectionStart
-      selectionEnd = textarea.selectionEnd - totalPrefixLength
-    }
+  if (undo) {
+    const selectionStart = textarea.selectionStart + (noInitialSelection ? caretOffset : 0)
+    const selectionEnd = noInitialSelection ? selectionStart : selectionStart + pristineText.length
     return {text: pristineText, selectionStart, selectionEnd}
   }
 
   const {newlinesToAppend, newlinesToPrepend} = newlinesToSurroundSelectedText(textarea)
-  const text = newlinesToAppend + prefixedLines.join('\n') + newlinesToPrepend
+  const list = pristineText
+    .split('\n')
+    .map((value, index) => makePrefix(index, style.unorderedList) + value)
+    .join('\n')
+  const text = newlinesToAppend + list + newlinesToPrepend
+  const listStart = textarea.selectionStart + newlinesToAppend.length
 
   if (noInitialSelection) {
-    selectionStart = Math.max(selectionStart + makePrefix(0, style.unorderedList).length + newlinesToAppend.length, 0)
-    selectionEnd = selectionStart
-  } else {
-    if (undoResultOpositeList.processed) {
-      selectionStart = Math.max(textarea.selectionStart + newlinesToAppend.length, 0)
-      selectionEnd = textarea.selectionEnd + newlinesToAppend.length + totalPrefixLength - totalPrefixLengthOpositeList
-    } else {
-      selectionStart = Math.max(textarea.selectionStart + newlinesToAppend.length, 0)
-      selectionEnd = textarea.selectionEnd + newlinesToAppend.length + totalPrefixLength
-    }
+    const caret = listStart + makePrefix(0, style.unorderedList).length + caretOffset
+    return {text, selectionStart: caret, selectionEnd: caret}
   }
 
-  return {text, selectionStart, selectionEnd}
+  return {text, selectionStart: listStart, selectionEnd: listStart + list.length}
 }
 
 interface StyleArgs {
