@@ -99,8 +99,8 @@ const manualStyles = {
     blockPrefix: '```',
     blockSuffix: '```'
   },
-  link: {prefix: '[', suffix: '](url)', replaceNext: 'url', scanFor: 'https?://'},
-  image: {prefix: '![', suffix: '](url)', replaceNext: 'url', scanFor: 'https?://'},
+  link: {prefix: '[', suffix: '](url)', replaceNext: 'url', scanFor: '^\\s*<?https?://\\S+\\s*$'},
+  image: {prefix: '![', suffix: '](url)', replaceNext: 'url', scanFor: '^\\s*<?https?://\\S+\\s*$'},
   'unordered-list': {
     prefix: '- ',
     multiline: true,
@@ -228,7 +228,7 @@ if (!window.customElements.get('md-code')) {
 class MarkdownLinkButtonElement extends MarkdownButtonElement {
   connectedCallback() {
     super.connectedCallback()
-    styles.set(this, {prefix: '[', suffix: '](url)', replaceNext: 'url', scanFor: 'https?://'})
+    styles.set(this, {prefix: '[', suffix: '](url)', replaceNext: 'url', scanFor: '^\\s*<?https?://\\S+\\s*$'})
   }
 }
 
@@ -240,7 +240,7 @@ if (!window.customElements.get('md-link')) {
 class MarkdownImageButtonElement extends MarkdownButtonElement {
   connectedCallback() {
     super.connectedCallback()
-    styles.set(this, {prefix: '![', suffix: '](url)', replaceNext: 'url', scanFor: 'https?://'})
+    styles.set(this, {prefix: '![', suffix: '](url)', replaceNext: 'url', scanFor: '^\\s*<?https?://\\S+\\s*$'})
   }
 }
 
