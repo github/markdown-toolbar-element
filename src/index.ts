@@ -117,7 +117,14 @@ const manualStyles = {
   strikethrough: {prefix: '~~', suffix: '~~', trimFirst: true}
 } as const
 
-class MarkdownButtonElement extends HTMLElement {
+// Server-side imports need a base class even though only browsers create elements.
+const HTMLElementBase: typeof HTMLElement = globalThis.HTMLElement ?? class {}
+
+function canRegister(name: string): boolean {
+  return typeof window !== 'undefined' && !!window.customElements && !window.customElements.get(name)
+}
+
+class MarkdownButtonElement extends HTMLElementBase {
   constructor() {
     super()
     const apply = (event: Event) => {
@@ -172,7 +179,7 @@ class MarkdownHeaderButtonElement extends MarkdownButtonElement {
   }
 }
 
-if (!window.customElements.get('md-header')) {
+if (canRegister('md-header')) {
   window.MarkdownHeaderButtonElement = MarkdownHeaderButtonElement
   window.customElements.define('md-header', MarkdownHeaderButtonElement)
 }
@@ -184,7 +191,7 @@ class MarkdownBoldButtonElement extends MarkdownButtonElement {
   }
 }
 
-if (!window.customElements.get('md-bold')) {
+if (canRegister('md-bold')) {
   window.MarkdownBoldButtonElement = MarkdownBoldButtonElement
   window.customElements.define('md-bold', MarkdownBoldButtonElement)
 }
@@ -196,7 +203,7 @@ class MarkdownItalicButtonElement extends MarkdownButtonElement {
   }
 }
 
-if (!window.customElements.get('md-italic')) {
+if (canRegister('md-italic')) {
   window.MarkdownItalicButtonElement = MarkdownItalicButtonElement
   window.customElements.define('md-italic', MarkdownItalicButtonElement)
 }
@@ -208,7 +215,7 @@ class MarkdownQuoteButtonElement extends MarkdownButtonElement {
   }
 }
 
-if (!window.customElements.get('md-quote')) {
+if (canRegister('md-quote')) {
   window.MarkdownQuoteButtonElement = MarkdownQuoteButtonElement
   window.customElements.define('md-quote', MarkdownQuoteButtonElement)
 }
@@ -220,7 +227,7 @@ class MarkdownCodeButtonElement extends MarkdownButtonElement {
   }
 }
 
-if (!window.customElements.get('md-code')) {
+if (canRegister('md-code')) {
   window.MarkdownCodeButtonElement = MarkdownCodeButtonElement
   window.customElements.define('md-code', MarkdownCodeButtonElement)
 }
@@ -232,7 +239,7 @@ class MarkdownLinkButtonElement extends MarkdownButtonElement {
   }
 }
 
-if (!window.customElements.get('md-link')) {
+if (canRegister('md-link')) {
   window.MarkdownLinkButtonElement = MarkdownLinkButtonElement
   window.customElements.define('md-link', MarkdownLinkButtonElement)
 }
@@ -244,7 +251,7 @@ class MarkdownImageButtonElement extends MarkdownButtonElement {
   }
 }
 
-if (!window.customElements.get('md-image')) {
+if (canRegister('md-image')) {
   window.MarkdownImageButtonElement = MarkdownImageButtonElement
   window.customElements.define('md-image', MarkdownImageButtonElement)
 }
@@ -256,7 +263,7 @@ class MarkdownUnorderedListButtonElement extends MarkdownButtonElement {
   }
 }
 
-if (!window.customElements.get('md-unordered-list')) {
+if (canRegister('md-unordered-list')) {
   window.MarkdownUnorderedListButtonElement = MarkdownUnorderedListButtonElement
   window.customElements.define('md-unordered-list', MarkdownUnorderedListButtonElement)
 }
@@ -268,7 +275,7 @@ class MarkdownOrderedListButtonElement extends MarkdownButtonElement {
   }
 }
 
-if (!window.customElements.get('md-ordered-list')) {
+if (canRegister('md-ordered-list')) {
   window.MarkdownOrderedListButtonElement = MarkdownOrderedListButtonElement
   window.customElements.define('md-ordered-list', MarkdownOrderedListButtonElement)
 }
@@ -280,7 +287,7 @@ class MarkdownTaskListButtonElement extends MarkdownButtonElement {
   }
 }
 
-if (!window.customElements.get('md-task-list')) {
+if (canRegister('md-task-list')) {
   window.MarkdownTaskListButtonElement = MarkdownTaskListButtonElement
   window.customElements.define('md-task-list', MarkdownTaskListButtonElement)
 }
@@ -292,7 +299,7 @@ class MarkdownMentionButtonElement extends MarkdownButtonElement {
   }
 }
 
-if (!window.customElements.get('md-mention')) {
+if (canRegister('md-mention')) {
   window.MarkdownMentionButtonElement = MarkdownMentionButtonElement
   window.customElements.define('md-mention', MarkdownMentionButtonElement)
 }
@@ -304,7 +311,7 @@ class MarkdownRefButtonElement extends MarkdownButtonElement {
   }
 }
 
-if (!window.customElements.get('md-ref')) {
+if (canRegister('md-ref')) {
   window.MarkdownRefButtonElement = MarkdownRefButtonElement
   window.customElements.define('md-ref', MarkdownRefButtonElement)
 }
@@ -316,7 +323,7 @@ class MarkdownStrikethroughButtonElement extends MarkdownButtonElement {
   }
 }
 
-if (!window.customElements.get('md-strikethrough')) {
+if (canRegister('md-strikethrough')) {
   window.MarkdownStrikethroughButtonElement = MarkdownStrikethroughButtonElement
   window.customElements.define('md-strikethrough', MarkdownStrikethroughButtonElement)
 }
@@ -345,7 +352,7 @@ function unsetFocusManagement(toolbar: MarkdownToolbarElement) {
   toolbar.removeEventListener('focus', onToolbarFocus)
 }
 
-class MarkdownToolbarElement extends HTMLElement {
+class MarkdownToolbarElement extends HTMLElementBase {
   static observedAttributes = ['data-no-focus']
 
   constructor() {
@@ -428,7 +435,7 @@ function focusKeydown(event: KeyboardEvent) {
   buttons[n].focus()
 }
 
-if (!window.customElements.get('markdown-toolbar')) {
+if (canRegister('markdown-toolbar')) {
   window.MarkdownToolbarElement = MarkdownToolbarElement
   window.customElements.define('markdown-toolbar', MarkdownToolbarElement)
 }
