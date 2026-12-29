@@ -63,6 +63,33 @@ describe('markdown-toolbar-element', function () {
       assert.equal(suppressed.title, '')
     })
 
+    it('ignores hidden descendants and non-label content', function () {
+      document.body.innerHTML = `
+        <style>.hidden-label { display: none }</style>
+        <md-bold><span style="display:none">B</span></md-bold>
+        <md-bold><span class="hidden-label">B</span></md-bold>
+        <md-bold><svg><style>path { fill: red }</style></svg></md-bold>
+        <md-bold><script type="application/json">{}</script></md-bold>
+      `
+      for (const button of document.querySelectorAll('md-bold')) {
+        assert.equal(button.title, 'Bold')
+      }
+    })
+
+    it('resolves descendant label references within the document or shadow root', function () {
+      const host = document.createElement('div')
+      document.body.append(host)
+      const root = host.attachShadow({mode: 'open'})
+      for (const container of [host, root]) {
+        const id = container === root ? 'local' : 'external'
+        container.innerHTML = `
+          <span id="${id}">Gras</span>
+          <md-bold><svg role="img" aria-labelledby="missing ${id}"></svg></md-bold>
+        `
+        assert.isFalse(container.querySelector('md-bold').hasAttribute('title'))
+      }
+    })
+
     for (const tag of buttonTags) {
       it(`provides a fallback title on an empty <${tag}>`, function () {
         const el = document.createElement(tag)

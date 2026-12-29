@@ -133,10 +133,18 @@ const buttonTitles: Record<string, string> = {
   'md-strikethrough': 'Strikethrough'
 }
 
+function hasLabelReference(element: Element): boolean {
+  const root = element.getRootNode() as Document | ShadowRoot
+  const ids = element.getAttribute('aria-labelledby')?.trim().split(/\s+/)
+  return Boolean(ids?.some(id => root.getElementById(id)))
+}
+
 function hasLabelContent(node: Node): boolean {
   if (node.nodeType === Node.TEXT_NODE) return Boolean(node.textContent?.trim())
-  if (!(node instanceof Element) || node.matches('[hidden], [aria-hidden="true"]')) return false
-  if (node.getAttribute('aria-label')?.trim() || node.getAttribute('alt')?.trim()) return true
+  if (!(node instanceof Element) || node.matches('style, script, [hidden], [aria-hidden="true"]')) return false
+  if (getComputedStyle(node).display === 'none') return false
+  if (node.getAttribute('aria-label')?.trim() || node.getAttribute('alt')?.trim() || hasLabelReference(node))
+    return true
   return Array.from(node.childNodes).some(hasLabelContent)
 }
 
@@ -171,9 +179,7 @@ class MarkdownButtonElement extends HTMLElement {
     if (!title || !this.isConnected || this.getAttribute('role') !== 'button' || this.hasAttribute('title')) return
     if (this.getAttribute('aria-label')?.trim() || Array.from(this.childNodes).some(hasLabelContent)) return
 
-    const root = this.getRootNode() as Document | ShadowRoot
-    const ids = this.getAttribute('aria-labelledby')?.trim().split(/\s+/)
-    if (ids?.some(id => root.getElementById(id))) return
+    if (hasLabelReference(this)) return
 
     this.title = title
   }
