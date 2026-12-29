@@ -32,7 +32,71 @@ describe('markdown-toolbar-element', function () {
       'md-strikethrough'
     ]
 
+    it('names an icon-only button without overriding author labels', function () {
+      document.body.innerHTML = `
+        <md-bold><svg aria-hidden="true"></svg></md-bold>
+        <md-bold aria-label="Strong"></md-bold>
+        <span id="label">Strong</span><md-bold aria-labelledby="label"></md-bold>
+        <md-bold title="Strong"></md-bold>
+        <md-bold>Strong</md-bold>
+        <md-bold role="none"></md-bold>
+      `
+      const [icon, labelled, referenced, titled, text, custom] = document.querySelectorAll('md-bold')
+      assert.equal(icon.title, 'Bold')
+      assert.equal(titled.title, 'Strong')
+      for (const button of [labelled, referenced, text, custom]) {
+        assert.isFalse(button.hasAttribute('title'))
+      }
+    })
+
+    it('distinguishes decorative content from alt text and respects an empty title', function () {
+      document.body.innerHTML = `
+        <md-bold><span aria-hidden="true">B</span></md-bold>
+        <md-bold aria-labelledby="missing"></md-bold>
+        <md-bold><img alt="Gras"></md-bold>
+        <md-bold title=""></md-bold>
+      `
+      const [decorated, missing, image, suppressed] = document.querySelectorAll('md-bold')
+      assert.equal(decorated.title, 'Bold')
+      assert.equal(missing.title, 'Bold')
+      assert.isFalse(image.hasAttribute('title'))
+      assert.equal(suppressed.title, '')
+    })
+
+    it('ignores hidden descendants and non-label content', function () {
+      document.body.innerHTML = `
+        <style>.hidden-label { display: none }</style>
+        <md-bold><span style="display:none">B</span></md-bold>
+        <md-bold><span class="hidden-label">B</span></md-bold>
+        <md-bold><svg><style>path { fill: red }</style></svg></md-bold>
+        <md-bold><script type="application/json">{}</script></md-bold>
+      `
+      for (const button of document.querySelectorAll('md-bold')) {
+        assert.equal(button.title, 'Bold')
+      }
+    })
+
+    it('resolves descendant label references within the document or shadow root', function () {
+      const host = document.createElement('div')
+      document.body.append(host)
+      const root = host.attachShadow({mode: 'open'})
+      for (const container of [host, root]) {
+        const id = container === root ? 'local' : 'external'
+        container.innerHTML = `
+          <span id="${id}">Gras</span>
+          <md-bold><svg role="img" aria-labelledby="missing ${id}"></svg></md-bold>
+        `
+        assert.isFalse(container.querySelector('md-bold').hasAttribute('title'))
+      }
+    })
+
     for (const tag of buttonTags) {
+      it(`provides a fallback title on an empty <${tag}>`, function () {
+        const el = document.createElement(tag)
+        document.body.append(el)
+        assert.isNotEmpty(el.title)
+      })
+
       it(`sets role="button" on <${tag}> when connected`, function () {
         const el = document.createElement(tag)
         document.body.append(el)

@@ -117,6 +117,37 @@ const manualStyles = {
   strikethrough: {prefix: '~~', suffix: '~~', trimFirst: true}
 } as const
 
+const buttonTitles: Record<string, string> = {
+  'md-header': 'Heading',
+  'md-bold': 'Bold',
+  'md-italic': 'Italic',
+  'md-quote': 'Quote',
+  'md-code': 'Code',
+  'md-link': 'Insert link',
+  'md-image': 'Insert image',
+  'md-unordered-list': 'Bulleted list',
+  'md-ordered-list': 'Numbered list',
+  'md-task-list': 'Task list',
+  'md-mention': 'Mention a user or team',
+  'md-ref': 'Reference an issue or pull request',
+  'md-strikethrough': 'Strikethrough'
+}
+
+function hasLabelReference(element: Element): boolean {
+  const root = element.getRootNode() as Document | ShadowRoot
+  const ids = element.getAttribute('aria-labelledby')?.trim().split(/\s+/)
+  return Boolean(ids?.some(id => root.getElementById(id)))
+}
+
+function hasLabelContent(node: Node): boolean {
+  if (node.nodeType === Node.TEXT_NODE) return Boolean(node.textContent?.trim())
+  if (!(node instanceof Element) || node.matches('style, script, [hidden], [aria-hidden="true"]')) return false
+  if (getComputedStyle(node).display === 'none') return false
+  if (node.getAttribute('aria-label')?.trim() || node.getAttribute('alt')?.trim() || hasLabelReference(node))
+    return true
+  return Array.from(node.childNodes).some(hasLabelContent)
+}
+
 class MarkdownButtonElement extends HTMLElement {
   constructor() {
     super()
@@ -134,6 +165,23 @@ class MarkdownButtonElement extends HTMLElement {
     if (!this.hasAttribute('role')) {
       this.setAttribute('role', 'button')
     }
+
+    // The parser may have connected the button before inserting its label.
+    if (this.ownerDocument.readyState === 'loading') {
+      this.ownerDocument.addEventListener('DOMContentLoaded', () => this.#setFallbackTitle(), {once: true})
+    } else {
+      this.#setFallbackTitle()
+    }
+  }
+
+  #setFallbackTitle() {
+    const title = buttonTitles[this.localName]
+    if (!title || !this.isConnected || this.getAttribute('role') !== 'button' || this.hasAttribute('title')) return
+    if (this.getAttribute('aria-label')?.trim() || Array.from(this.childNodes).some(hasLabelContent)) return
+
+    if (hasLabelReference(this)) return
+
+    this.title = title
   }
 
   click() {
