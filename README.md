@@ -2,6 +2,10 @@
 
 Markdown formatting buttons for text inputs.
 
+## Button names
+
+Give icon-only buttons a localized `aria-label` or `aria-labelledby`. Built-in buttons without a label get an English fallback `title` when connected (after parsing if the document is loading). This can show a native tooltip. If you supply a label later, remove or replace the fallback title too, as it can remain an accessible description. To suppress the tooltip, provide `title=""` and a separate accessible name.
+
 ## Installation
 
 ```
